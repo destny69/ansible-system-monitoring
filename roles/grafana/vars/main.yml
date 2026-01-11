@@ -1,0 +1,4 @@
+grafana_version: "10.4.0"
+grafana_datasource_name: "Prometheus"
+prometheus_url: "http://{{ groups['prometheus'][0] }}:9090"
+grafana_provisioning_dir: /etc/grafana/provisioning

@@ -1,0 +1,19 @@
+global:
+  # Uncomment & configure later:
+  # smtp_smarthost: "smtp.yourmail.com:587"
+  # smtp_from: "alerts@yourdomain.com"
+  # smtp_auth_username: ""
+  # smtp_auth_password: ""
+
+route:
+  receiver: "email-alerts"
+  group_by: [ 'alertname', 'instance' ]
+  group_wait: 30s
+  group_interval: 2m
+  repeat_interval: 3h
+
+receivers:
+  - name: "email-alerts"
+    email_configs:
+      - to: "{{ alert_email_to }}"
+        send_resolved: true

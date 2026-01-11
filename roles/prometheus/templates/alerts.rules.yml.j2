@@ -1,0 +1,45 @@
+groups:
+- name: system-alerts
+  rules:
+
+  - alert: NodeDown
+    expr: up{job="node_exporters"} == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      description: "Node {{ $labels.instance }} is down"
+
+  - alert: HighCPU
+    expr: avg(rate(node_cpu_seconds_total{mode!="idle"}[2m])) by (instance) > 0.80
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      description: "High CPU usage on {{ $labels.instance }}"
+
+  - alert: LowMemory
+    expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.15
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      description: "Memory low on {{ $labels.instance }}"
+
+  - alert: HighDiskUsage
+    expr: (node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} -
+           node_filesystem_free_bytes{fstype!~"tmpfs|overlay"})
+          / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} > 0.80
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      description: "Disk usage high on {{ $labels.instance }}"
+
+  - alert: HighLoad
+    expr: node_load1 / count(node_cpu_seconds_total{mode="idle"}) by (instance) > 1.5
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      description: "Load avg high on {{ $labels.instance }}"

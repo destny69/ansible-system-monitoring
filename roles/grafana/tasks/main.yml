@@ -1,0 +1,53 @@
+---
+- name: Add Grafana repo
+  template:
+    src: grafana.repo.j2
+    dest: /etc/apt/sources.list.d/grafana.list
+
+- name: Import Grafana GPG key
+  apt_key:
+    url: https://packages.grafana.com/gpg.key
+    state: present
+
+- name: Update package cache
+  apt:
+    update_cache: yes
+
+- name: Install Grafana
+  apt:
+    name: grafana={{ grafana_version }}
+    state: present
+  notify: restart grafana
+
+- name: Deploy grafana.ini
+  template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+  notify: restart grafana
+
+- name: Ensure datasource provisioning directory exists
+  file:
+    path: "{{ grafana_provisioning_dir }}/datasources"
+    state: directory
+
+- name: Provision Prometheus datasource
+  copy:
+    dest: "{{ grafana_provisioning_dir }}/datasources/prometheus.yml"
+    content: |
+      apiVersion: 1
+      datasources:
+      - name: {{ grafana_datasource_name }}
+        type: prometheus
+        url: {{ prometheus_url }}
+        access: proxy
+        isDefault: true
+  notify: restart grafana
+
+- name: Ensure Grafana service is enabled and started
+  systemd:
+    name: grafana-server
+    enabled: true
+    state: started
+
+
+- import_tasks: dashboards.yml

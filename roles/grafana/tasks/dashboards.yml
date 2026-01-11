@@ -1,0 +1,33 @@
+---
+- name: Ensure dashboard provisioning directory exists
+  file:
+    path: "{{ grafana_provisioning_dir }}/dashboards"
+    state: directory
+
+- name: Deploy dashboard provisioning config
+  copy:
+    dest: "{{ grafana_provisioning_dir }}/dashboards/dashboards.yml"
+    content: |
+      apiVersion: 1
+
+      providers:
+      - name: "system-dashboards"
+        orgId: 1
+        folder: ""
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 60
+        options:
+          path: "{{ grafana_provisioning_dir }}/dashboards/json"
+  notify: restart grafana
+
+- name: Ensure dashboard JSON directory exists
+  file:
+    path: "{{ grafana_provisioning_dir }}/dashboards/json"
+    state: directory
+
+- name: Copy dashboards JSON files
+  copy:
+    src: "dashboards/"
+    dest: "{{ grafana_provisioning_dir }}/dashboards/json"
+  notify: restart grafana

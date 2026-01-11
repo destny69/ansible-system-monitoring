@@ -1,0 +1,6 @@
+alertmanager_version: "0.27.0"
+alertmanager_download_url: "https://github.com/prometheus/alertmanager/releases/download/v{{ alertmanager_version }}/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+
+alertmanager_config_dir: "/etc/alertmanager"
+alertmanager_data_dir: "/var/lib/alertmanager"
+alert_email_to: "{{ alert_email_to | default('ops@yourdomain.com') }}"

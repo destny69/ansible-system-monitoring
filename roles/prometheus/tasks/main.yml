@@ -1,0 +1,67 @@
+- name: Create prometheus user
+  user:
+    name: "prometheus"
+    system: yes
+    shell: /usr/sbin/nologin
+
+- name: Create configuration and data directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: prometheus
+    group: prometheus
+  loop:
+    - "{{ prometheus_config_dir }}"
+    - "{{ prometheus_config_dir }}/rules"
+    - "{{ prometheus_data_dir }}"
+
+- name: Download prometheus archive
+  get_url:
+    url: "{{ prometheus_download_url }}"
+    dest: "/tmp/prometheus.tar.gz"
+    mode: 0644
+
+- name: Extract prometheus
+  unarchive:
+    src: "/tmp/prometheus.tar.gz"
+    dest: "/tmp/"
+    remote_src: yes
+
+- name: Install binaries
+  copy:
+    src: "/tmp/prometheus-{{ prometheus_version }}.linux-amd64/{{ item }}"
+    dest: "{{ prometheus_install_dir }}/{{ item }}"
+    mode: 0755
+    owner: root
+    group: root
+  loop:
+    - prometheus
+    - promtool
+
+- name: Deploy prometheus.yml configuration
+  template:
+    src: "prometheus.yml.j2"
+    dest: "{{ prometheus_config_dir }}/prometheus.yml"
+  notify: restart prometheus
+
+- name: Deploy alert rules
+  template:
+    src: "alerts.rules.yml.j2"
+    dest: "{{ prometheus_config_dir }}/rules/alerts.rules.yml"
+  notify: restart prometheus
+
+- name: Deploy systemd service
+  template:
+    src: "prometheus.service.j2"
+    dest: "/etc/systemd/system/prometheus.service"
+  notify: restart prometheus
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start prometheus
+  systemd:
+    name: prometheus
+    state: started
+    enabled: yes
