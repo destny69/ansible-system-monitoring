@@ -1,0 +1,28 @@
+{
+  "title": "System Overview",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "CPU Load %",
+      "targets": [
+        {
+          "expr": "100 - (avg(irate(node_cpu_seconds_total{mode='idle'}[1m])) * 100)",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Memory Used %",
+      "targets": [
+        {
+          "expr": "((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes) * 100",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    }
+  ],
+  "editable": true,
+  "schemaVersion": 38,
+  "version": 1
+}
